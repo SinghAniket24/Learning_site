@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Configuration;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -13,11 +14,22 @@ namespace Learning_site.Pages
     public class ChatBotModel : PageModel
     {
         private readonly IHttpClientFactory _httpClientFactory;
-        private readonly string YT_API_KEY = "AIzaSyDgh-z4T0gc2EdqAPnfWqfNlA-ZFoMNisc"; //  YouTube API key
+        private readonly string _ytApiKey;
+        private readonly string _geminiApiKey;
 
-        public ChatBotModel(IHttpClientFactory httpClientFactory)
+        public ChatBotModel(IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _httpClientFactory = httpClientFactory;
+
+            var ytApiKey = configuration["YouTube:ApiKey"];
+            if (string.IsNullOrWhiteSpace(ytApiKey))
+                throw new InvalidOperationException("Configuration key 'YouTube:ApiKey' is missing.");
+            _ytApiKey = ytApiKey;
+
+            var geminiApiKey = configuration["Gemini:ApiKey"];
+            if (string.IsNullOrWhiteSpace(geminiApiKey))
+                throw new InvalidOperationException("Configuration key 'Gemini:ApiKey' is missing.");
+            _geminiApiKey = geminiApiKey;
         }
 
         [BindProperty]
@@ -64,8 +76,6 @@ namespace Learning_site.Pages
 
         private async Task<string> AskGeminiAsync(string prompt)
         {
-            const string GEMINI_API_KEY = "AIzaSyCE58-h4E5Sp2GijN4XnLN4DkKDVquzpOo";
-
             var payload = new
             {
                 contents = new[]
@@ -84,7 +94,7 @@ namespace Learning_site.Pages
                 "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
             );
 
-            request.Headers.Add("x-goog-api-key", GEMINI_API_KEY);
+            request.Headers.Add("x-goog-api-key", _geminiApiKey);
             request.Content = JsonContent.Create(payload);
 
             var response = await client.SendAsync(request);
@@ -120,7 +130,7 @@ namespace Learning_site.Pages
             try
             {
                 var client = _httpClientFactory.CreateClient();
-                var url = $"https://www.googleapis.com/youtube/v3/search?part=snippet&q={System.Net.WebUtility.UrlEncode(query)}&key={YT_API_KEY}&type=video&maxResults=3";
+                var url = $"https://www.googleapis.com/youtube/v3/search?part=snippet&q={System.Net.WebUtility.UrlEncode(query)}&key={_ytApiKey}&type=video&maxResults=3";
                 var response = await client.GetFromJsonAsync<YouTubeApiResponse>(url);
 
                 if (response?.Items != null)

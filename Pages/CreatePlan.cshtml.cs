@@ -7,7 +7,12 @@ namespace Learning_site.Pages
 {
     public class CreatePlanModel : PageModel
     {
-        private readonly YouTubePlanService _ytService = new YouTubePlanService();
+        private readonly YouTubePlanService _ytService;
+
+        public CreatePlanModel(YouTubePlanService ytService)
+        {
+            _ytService = ytService;
+        }
 
         [BindProperty]
         public PlanData Plan { get; set; }

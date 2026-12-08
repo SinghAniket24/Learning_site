@@ -1,5 +1,6 @@
 ﻿using Google.Apis.Services;
 using Google.Apis.YouTube.v3;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +10,21 @@ namespace Learning_site.Pages
 {
     public class YouTubePlanService
     {
-        private readonly string apiKey = "AIzaSyDgh-z4T0gc2EdqAPnfWqfNlA-ZFoMNisc";
+        private readonly string _apiKey;
 
+        public YouTubePlanService(IConfiguration configuration)
+        {
+            var apiKey = configuration["YouTube:ApiKey"];
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("Configuration key 'YouTube:ApiKey' is missing.");
+            _apiKey = apiKey;
+        }
 
         private YouTubeService GetService()
         {
             return new YouTubeService(new BaseClientService.Initializer()
             {
-                ApiKey = apiKey,
+                ApiKey = _apiKey,
                 ApplicationName = "LearningSiteApp"
             });
         }

@@ -2,7 +2,10 @@
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using Learning_site.Data;
+using Learning_site.Pages;
 using Learning_site.Services;
+
+DotNetEnv.Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +21,10 @@ builder.Services.AddDbContext<Learning_siteContext>(options =>
 
 builder.Services.AddHttpClient();
 
+var auth0ClientSecret = builder.Configuration["Auth0:ClientSecret"];
+if (string.IsNullOrWhiteSpace(auth0ClientSecret))
+    throw new InvalidOperationException("Configuration key 'Auth0:ClientSecret' is missing.");
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme; 
@@ -28,7 +35,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.Authority = $"https://{builder.Configuration["Auth0:Domain"]}";
     options.ClientId = builder.Configuration["Auth0:ClientId"];
-    options.ClientSecret = builder.Configuration["Auth0:ClientSecret"];
+    options.ClientSecret = auth0ClientSecret;
     options.ResponseType = "code";
 
     options.Scope.Clear();
@@ -68,6 +75,7 @@ builder.Services.AddAuthorization(options =>
 
 
 builder.Services.AddSingleton<SupabaseService>();
+builder.Services.AddScoped<YouTubePlanService>();
 
 var app = builder.Build();
 

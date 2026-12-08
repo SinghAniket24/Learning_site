@@ -22,3 +22,17 @@ It combines video learning, quizzes, and AI chatbot support to make studying mor
 - **Backend:** ASP.NET Core Razor Pages  
 - **Database:** Supabase (PostgreSQL)  
 - **APIs:** YouTube Data API, Gemini API, Auth0
+
+---
+
+## ⚙️ Setup
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Fill in the required values in `.env` (`Auth0__ClientSecret`, `YouTube__ApiKey`, `Gemini__ApiKey`, `Supabase__Url`, and `Supabase__Key`).
+3. Run the application:
+   ```bash
+   dotnet run
+   ```
+

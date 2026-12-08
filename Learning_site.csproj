@@ -10,6 +10,8 @@
 
     <PackageReference Include="Auth0.AspNetCore.Authentication" Version="1.5.0" />
 
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
+
     <PackageReference Include="Google.Apis.YouTube.v3" Version="1.70.0.3847" />
 
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Cookies" Version="2.3.0" />
