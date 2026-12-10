@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddRazorPages();
+builder.Services.AddMemoryCache();
 
 
 builder.Services.AddDbContext<Learning_siteContext>(options =>
@@ -75,6 +76,7 @@ builder.Services.AddAuthorization(options =>
 
 
 builder.Services.AddSingleton<SupabaseService>();
+builder.Services.AddScoped<PlanRepository>();
 builder.Services.AddScoped<YouTubePlanService>();
 
 var app = builder.Build();

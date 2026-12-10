@@ -57,12 +57,14 @@
 
                             -->
 
-                            <div class="progress mb-2 style="height: 10px">
+                            <div class="progress mb-2" style="height: 10px">
                                 <div id="progressBar-@plan.Id"
                                      class="progress-bar bg-success"
                                      role="progressbar"
-                                     style="width:@percentage%">
-                                     <!--style="width:(((plan.CompletedLessons * 100) / plan.TotalLessons))%">-->
+                                     style="width:@percentage%"
+                                     aria-valuenow="@percentage"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
                                 </div>
                             </div>
 
@@ -93,28 +95,6 @@
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-        function refreshProgress() {
-            @foreach (var plan in Model.Plans)
-            {
-                        <text>
-                            var progress = window.PlanStorage.getPlanProgress('@plan.Id', @plan.TotalLessons);
-                            document.getElementById("completed-@plan.Id").innerText = progress.completed;
-                            document.getElementById("progressBar-@plan.Id").style.width = (progress.completed * 100 / progress.total) + "%";
-                        </text>
-            }
-        }
-
-        // Initial refresh
-        refreshProgress();
-
-        // Refresh if video completed in another page
-        window.addEventListener("storage", function (e) {
-            if (e.key && e.key.startsWith("updateProgress-")) refreshProgress();
-        });
-    });
-
     function resetPlan(planId) {
         if (confirm("Are you sure you want to reset this plan?")) {
             window.PlanStorage.resetPlan(planId); // Clear local progress

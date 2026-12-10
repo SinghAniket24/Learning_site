@@ -1,6 +1,10 @@
 ﻿using Learning_site.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Caching.Memory;
+using System;
+using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Learning_site.Pages
@@ -8,10 +12,12 @@ namespace Learning_site.Pages
     public class CreatePlanModel : PageModel
     {
         private readonly YouTubePlanService _ytService;
+        private readonly IMemoryCache _cache;
 
-        public CreatePlanModel(YouTubePlanService ytService)
+        public CreatePlanModel(YouTubePlanService ytService, IMemoryCache cache)
         {
             _ytService = ytService;
+            _cache = cache;
         }
 
         [BindProperty]
@@ -24,15 +30,22 @@ namespace Learning_site.Pages
             if (!ModelState.IsValid)
                 return Page();
 
-     
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
             var videos = await _ytService.SearchVideosAsync(Plan.Title, Plan.Channel);
 
-            
             var dailyPlan = _ytService.CreateDailyPlan(videos, Plan.Days, Plan.DailyTime);
 
-          
-            TempPlanStore.TempPlan = dailyPlan;
-            TempPlanStore.PlanInfo = Plan;
+            _cache.Set(
+                PlanRepository.GetPendingPlanCacheKey(userId),
+                new PendingPlan
+                {
+                    PlanInfo = Plan,
+                    DailyPlan = dailyPlan
+                },
+                TimeSpan.FromMinutes(30));
 
             return RedirectToPage("/SavePlan");
         }
@@ -46,14 +59,4 @@ namespace Learning_site.Pages
         public double DailyTime { get; set; }
         public int Days { get; set; }
     }
-
-
-    public static class TempPlanStore
-    {
-        public static List<DailyPlan> TempPlan { get; set; }
-        public static PlanData PlanInfo { get; set; }
-    }
-
-
-   
 }

@@ -13,6 +13,10 @@
 
         <!-- Chat Window -->
         <div class="card-body flex-grow-1 overflow-auto chat-background" id="chatBox" style="scroll-behavior: smooth;">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+            }
             @if (Model.Messages != null && Model.Messages.Count > 0)
             {
                 foreach (var msg in Model.Messages)

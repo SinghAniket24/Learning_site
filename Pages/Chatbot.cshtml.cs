@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -14,12 +15,14 @@ namespace Learning_site.Pages
     public class ChatBotModel : PageModel
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<ChatBotModel> _logger;
         private readonly string _ytApiKey;
         private readonly string _geminiApiKey;
 
-        public ChatBotModel(IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public ChatBotModel(IHttpClientFactory httpClientFactory, IConfiguration configuration, ILogger<ChatBotModel> logger)
         {
             _httpClientFactory = httpClientFactory;
+            _logger = logger;
 
             var ytApiKey = configuration["YouTube:ApiKey"];
             if (string.IsNullOrWhiteSpace(ytApiKey))
@@ -34,6 +37,8 @@ namespace Learning_site.Pages
 
         [BindProperty]
         public string Prompt { get; set; }
+
+        public string? ErrorMessage { get; set; }
 
         public List<ChatMessage> Messages { get; set; } = new List<ChatMessage>();
 
@@ -118,9 +123,10 @@ namespace Learning_site.Pages
                 }
                 return "No response generated.";
             }
-            catch
+            catch (Exception ex)
             {
-                return "Error parsing response: " + json;
+                _logger.LogError(ex, "Error parsing Gemini API response.");
+                return "Sorry, I couldn't process that response right now. Please try again.";
             }
         }
 
@@ -146,7 +152,11 @@ namespace Learning_site.Pages
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to fetch YouTube videos for chatbot query.");
+                ErrorMessage = "Unable to load suggested YouTube videos right now. Please try again later.";
+            }
 
             return videos;
         }

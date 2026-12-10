@@ -215,7 +215,8 @@ namespace Learning_site.Pages
         public string ThumbnailUrl { get; set; }
         public string VideoUrl { get; set; }
         public string Duration { get; set; }
-        public double StartTime { get; set; } 
+        public double StartTime { get; set; }
+        public bool IsCompleted { get; set; }
     }
 
     public class DailyPlan

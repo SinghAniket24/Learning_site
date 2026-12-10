@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Learning_site.Models.Entities;
+using Microsoft.Extensions.Caching.Memory;
 using Learning_site.Services;
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -11,65 +10,47 @@ namespace Learning_site.Pages
 {
     public class SavePlanModel : PageModel
     {
-        private readonly SupabaseService _supabase;
+        private readonly PlanRepository _planRepository;
+        private readonly IMemoryCache _cache;
 
-        public SavePlanModel(SupabaseService supabase)
+        public SavePlanModel(PlanRepository planRepository, IMemoryCache cache)
         {
-            _supabase = supabase;
+            _planRepository = planRepository;
+            _cache = cache;
         }
 
         public PlanData PlanInfo { get; set; }
         public List<DailyPlan> DailyPlan { get; set; }
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
-            PlanInfo = TempPlanStore.PlanInfo;
-            DailyPlan = TempPlanStore.TempPlan;
-        }
-
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (TempPlanStore.PlanInfo == null || TempPlanStore.TempPlan == null)
-                return BadRequest("No plan data to save.");
-
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
 
-            var planEntity = new PlanEntity
+            if (!_cache.TryGetValue(PlanRepository.GetPendingPlanCacheKey(userId), out PendingPlan? pending) || pending == null)
             {
-                UserId = userId,
-                Title = TempPlanStore.PlanInfo.Title,
-                Description = TempPlanStore.PlanInfo.Description,
-                DailyTime = TempPlanStore.PlanInfo.DailyTime,
-                Days = TempPlanStore.PlanInfo.Days
-            };
-
-            var insertResponse = await _supabase.Client
-                .From<PlanEntity>()
-                .Insert(planEntity);
-
-            var insertedPlan = insertResponse.Models.Count > 0 ? insertResponse.Models[0] : null;
-            if (insertedPlan == null)
-                return StatusCode(500, "Failed to save plan.");
-
-            
-            foreach (var day in TempPlanStore.TempPlan)
-            {
-                var dailyEntity = new DailyPlanEntity
-                {
-                    PlanId = insertedPlan.Id,
-                    Day = day.Day,
-                    Videos = JsonSerializer.Serialize(day.Videos)
-                };
-                await _supabase.Client.From<DailyPlanEntity>().Insert(dailyEntity);
+                TempData["ErrorMessage"] = "Your draft plan has expired or was not found. Please create a new plan.";
+                return RedirectToPage("/CreatePlan");
             }
 
-            TempPlanStore.PlanInfo = null;
-            TempPlanStore.TempPlan = null;
+            PlanInfo = pending.PlanInfo;
+            DailyPlan = pending.DailyPlan;
+            return Page();
+        }
 
-   
-            await SavedPlansStore.LoadUserPlansAsync(_supabase, userId);
+        public async Task<IActionResult> OnPostAsync()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            var cacheKey = PlanRepository.GetPendingPlanCacheKey(userId);
+            if (!_cache.TryGetValue(cacheKey, out PendingPlan? pending) || pending?.PlanInfo == null || pending.DailyPlan == null)
+                return BadRequest("No plan data to save.");
+
+            await _planRepository.SavePlanAsync(userId, pending.PlanInfo, pending.DailyPlan);
+            _cache.Remove(cacheKey);
 
             TempData["SuccessMessage"] = "Plan saved successfully!";
 

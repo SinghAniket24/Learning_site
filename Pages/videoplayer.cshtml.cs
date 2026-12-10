@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using Learning_site.Services;
 
 
@@ -8,6 +10,13 @@ namespace Learning_site.Pages
 {
     public class VideoPlayerModel : PageModel
     {
+        private readonly PlanRepository _planRepository;
+
+        public VideoPlayerModel(PlanRepository planRepository)
+        {
+            _planRepository = planRepository;
+        }
+
         [BindProperty(SupportsGet = true)]
         public string VideoId { get; set; }
 
@@ -18,15 +27,19 @@ namespace Learning_site.Pages
         public string ChannelName { get; set; }
         public string Duration { get; set; }
 
-        public IActionResult OnGet(string videoId, int planId)
+        public async Task<IActionResult> OnGetAsync(string videoId, int planId)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
             VideoId = videoId;
             PlanId = planId;
 
-            var plan = SavedPlansStore.SavedPlans.ElementAtOrDefault(planId - 1);
-            if (plan.Item2 == null) return NotFound();
+            var saved = await _planRepository.GetPlanAsync(userId, planId);
+            if (saved == null) return NotFound();
 
-            var video = plan.Item2
+            var video = saved.DailyPlans
                            .SelectMany(d => d.Videos)
                            .FirstOrDefault(v =>
                            {

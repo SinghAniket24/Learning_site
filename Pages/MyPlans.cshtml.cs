@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using Learning_site.Services;
 
 
@@ -8,19 +11,32 @@ namespace Learning_site.Pages
 {
     public class MyPlansModel : PageModel
     {
-        public List<StudyPlan> Plans { get; set; }
+        private readonly PlanRepository _planRepository;
 
-        public void OnGet()
+        public MyPlansModel(PlanRepository planRepository)
         {
-            // Load all saved plans from SavedPlansStore
-            Plans = SavedPlansStore.SavedPlans.Select((p, index) => new StudyPlan
+            _planRepository = planRepository;
+        }
+
+        public List<StudyPlan> Plans { get; set; } = new();
+
+        public async Task<IActionResult> OnGetAsync()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            var savedPlans = await _planRepository.GetUserPlansAsync(userId);
+            Plans = savedPlans.Select(p => new StudyPlan
             {
-                Id = index + 1,
-                Name = p.Item1.Title,
-                IconUrl = GetTopicIcon(p.Item1.Title),
-                CompletedLessons = 0,
-                TotalLessons = p.Item2.Sum(d => d.Videos.Count)
+                Id = p.Id,
+                Name = p.Plan.Title,
+                IconUrl = GetTopicIcon(p.Plan.Title),
+                CompletedLessons = p.DailyPlans.Sum(d => d.Videos.Count(v => v.IsCompleted)),
+                TotalLessons = p.DailyPlans.Sum(d => d.Videos.Count)
             }).ToList();
+
+            return Page();
         }
 
       
