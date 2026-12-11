@@ -29,7 +29,7 @@ namespace Learning_site.Pages
             });
         }
 
-        public async Task<List<VideoData>> SearchVideosAsync(string topic, string channelName = null, int maxResults = 50)
+        public async Task<List<VideoData>> SearchVideosAsync(string topic, string? channelName = null, int maxResults = 50)
         {
             var youtube = GetService();
 
@@ -39,9 +39,9 @@ namespace Learning_site.Pages
             return await GetCuratedVideosAsync(topic, channelName, youtube, maxResults);
         }
 
-        private async Task<List<VideoData>> GetPlaylistBasedVideosAsync(string topic, string channelName, YouTubeService youtube)
+        private async Task<List<VideoData>> GetPlaylistBasedVideosAsync(string topic, string? channelName, YouTubeService youtube)
         {
-            string channelId = null;
+            string? channelId = null;
             if (!string.IsNullOrEmpty(channelName))
                 channelId = await GetChannelIdByNameAsync(channelName);
 
@@ -66,7 +66,7 @@ namespace Learning_site.Pages
             return await FetchVideoDetailsAsync(videoIds, youtube);
         }
 
-        private async Task<List<VideoData>> GetCuratedVideosAsync(string topic, string channelName, YouTubeService youtube, int maxResults)
+        private async Task<List<VideoData>> GetCuratedVideosAsync(string topic, string? channelName, YouTubeService youtube, int maxResults)
         {
             var searchRequest = youtube.Search.List("snippet");
             searchRequest.Q = topic + " tutorial";
@@ -117,7 +117,7 @@ namespace Learning_site.Pages
             }).ToList();
         }
 
-        private async Task<string> GetChannelIdByNameAsync(string channelName)
+        private async Task<string?> GetChannelIdByNameAsync(string channelName)
         {
             var youtube = GetService();
             var searchChannel = youtube.Search.List("snippet");
@@ -209,12 +209,12 @@ namespace Learning_site.Pages
     
     public class VideoData
     {
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public string ChannelName { get; set; }
-        public string ThumbnailUrl { get; set; }
-        public string VideoUrl { get; set; }
-        public string Duration { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string ChannelName { get; set; } = string.Empty;
+        public string? ThumbnailUrl { get; set; }
+        public string VideoUrl { get; set; } = string.Empty;
+        public string Duration { get; set; } = string.Empty;
         public double StartTime { get; set; }
         public bool IsCompleted { get; set; }
     }
@@ -222,6 +222,6 @@ namespace Learning_site.Pages
     public class DailyPlan
     {
         public int Day { get; set; }
-        public List<VideoData> Videos { get; set; }
+        public List<VideoData> Videos { get; set; } = new();
     }
 }

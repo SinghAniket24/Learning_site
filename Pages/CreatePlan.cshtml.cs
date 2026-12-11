@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Caching.Memory;
 using System;
-using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -21,7 +20,7 @@ namespace Learning_site.Pages
         }
 
         [BindProperty]
-        public PlanData Plan { get; set; }
+        public PlanData Plan { get; set; } = new();
 
         public void OnGet() { }
 
@@ -53,9 +52,9 @@ namespace Learning_site.Pages
 
     public class PlanData
     {
-        public string Title { get; set; }
-        public string Channel { get; set; }
-        public string Description { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Channel { get; set; }
+        public string Description { get; set; } = string.Empty;
         public double DailyTime { get; set; }
         public int Days { get; set; }
     }

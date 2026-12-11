@@ -33,6 +33,9 @@ namespace Learning_site.Services
             _logger = logger;
         }
 
+        private Supabase.Client Client => _supabase.Client
+            ?? throw new InvalidOperationException("Supabase client has not been initialized.");
+
         public static string GetPendingPlanCacheKey(string userId) => $"pending-plan:{userId}";
 
         public async Task<List<SavedPlan>> GetUserPlansAsync(string userId)
@@ -41,7 +44,7 @@ namespace Learning_site.Services
             if (string.IsNullOrWhiteSpace(userId))
                 return result;
 
-            var planResponse = await _supabase.Client
+            var planResponse = await Client
                 .From<PlanEntity>()
                 .Filter("user_id", Operator.Equals, userId)
                 .Get();
@@ -63,7 +66,7 @@ namespace Learning_site.Services
             if (string.IsNullOrWhiteSpace(userId) || planId <= 0)
                 return null;
 
-            var planResponse = await _supabase.Client
+            var planResponse = await Client
                 .From<PlanEntity>()
                 .Filter("user_id", Operator.Equals, userId)
                 .Filter("id", Operator.Equals, planId)
@@ -91,7 +94,7 @@ namespace Learning_site.Services
                 Days = planData.Days
             };
 
-            var insertResponse = await _supabase.Client
+            var insertResponse = await Client
                 .From<PlanEntity>()
                 .Insert(planEntity);
 
@@ -107,7 +110,7 @@ namespace Learning_site.Services
                     Day = day.Day,
                     Videos = JsonSerializer.Serialize(day.Videos)
                 };
-                await _supabase.Client.From<DailyPlanEntity>().Insert(dailyEntity);
+                await Client.From<DailyPlanEntity>().Insert(dailyEntity);
             }
 
             return insertedPlan.Id;
@@ -122,7 +125,7 @@ namespace Learning_site.Services
             if (plan == null)
                 return false;
 
-            var dailyResponse = await _supabase.Client
+            var dailyResponse = await Client
                 .From<DailyPlanEntity>()
                 .Filter("plan_id", Operator.Equals, planId)
                 .Filter("day", Operator.Equals, day)
@@ -139,7 +142,7 @@ namespace Learning_site.Services
             videos[videoIndex].IsCompleted = completed;
             dailyEntity.Videos = JsonSerializer.Serialize(videos);
 
-            await _supabase.Client
+            await Client
                 .From<DailyPlanEntity>()
                 .Where(d => d.Id == dailyEntity.Id)
                 .Set(d => d.Videos, dailyEntity.Videos)
@@ -150,7 +153,7 @@ namespace Learning_site.Services
 
         private async Task<List<DailyPlan>> LoadDailyPlansAsync(int planId)
         {
-            var dailyResponse = await _supabase.Client
+            var dailyResponse = await Client
                 .From<DailyPlanEntity>()
                 .Filter("plan_id", Operator.Equals, planId)
                 .Get();

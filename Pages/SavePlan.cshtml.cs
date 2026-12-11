@@ -19,8 +19,8 @@ namespace Learning_site.Pages
             _cache = cache;
         }
 
-        public PlanData PlanInfo { get; set; }
-        public List<DailyPlan> DailyPlan { get; set; }
+        public PlanData PlanInfo { get; set; } = new();
+        public List<DailyPlan> DailyPlan { get; set; } = new();
 
         public IActionResult OnGet()
         {

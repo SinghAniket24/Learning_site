@@ -18,8 +18,8 @@ namespace Learning_site.Pages
         }
 
         public int PlanId { get; set; }
-        public string PlanTitle { get; set; }
-        public List<DailyPlan> DailyPlan { get; set; }
+        public string PlanTitle { get; set; } = string.Empty;
+        public List<DailyPlan> DailyPlan { get; set; } = new();
 
         public async Task<IActionResult> OnGetAsync(int id)
         {

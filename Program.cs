@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.EntityFrameworkCore;
-using Learning_site.Data;
 using Learning_site.Pages;
 using Learning_site.Services;
 
@@ -12,12 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddMemoryCache();
-
-
-builder.Services.AddDbContext<Learning_siteContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("Learning_siteContext")
-        ?? throw new InvalidOperationException("Connection string 'Learning_siteContext' not found.")));
 
 
 builder.Services.AddHttpClient();

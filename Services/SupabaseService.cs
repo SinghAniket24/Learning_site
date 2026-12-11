@@ -11,7 +11,7 @@ namespace Learning_site.Services
         private readonly string _url;
         private readonly string _key;
 
-        public Client Client { get; private set; }
+        public Client? Client { get; private set; }
 
         public SupabaseService(IConfiguration configuration)
         {

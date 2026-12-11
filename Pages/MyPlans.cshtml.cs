@@ -59,8 +59,8 @@ namespace Learning_site.Pages
     public class StudyPlan
     {
         public int Id { get; set; }
-        public string Name { get; set; }
-        public string IconUrl { get; set; }
+        public required string Name { get; set; }
+        public required string IconUrl { get; set; }
         public int CompletedLessons { get; set; }
         public int TotalLessons { get; set; }
     }

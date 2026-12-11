@@ -36,7 +36,7 @@ namespace Learning_site.Pages
         }
 
         [BindProperty]
-        public string Prompt { get; set; }
+        public string Prompt { get; set; } = string.Empty;
 
         public string? ErrorMessage { get; set; }
 
@@ -145,9 +145,9 @@ namespace Learning_site.Pages
                     {
                         videos.Add(new YouTubeVideo
                         {
-                            Title = item.Snippet.Title,
-                            Url = $"https://www.youtube.com/watch?v={item.Id.VideoId}",
-                            Thumbnail = item.Snippet.Thumbnails.Medium.Url
+                            Title = item.Snippet?.Title ?? string.Empty,
+                            Url = $"https://www.youtube.com/watch?v={item.Id?.VideoId}",
+                            Thumbnail = item.Snippet?.Thumbnails?.Medium?.Url ?? string.Empty
                         });
                     }
                 }
@@ -164,38 +164,38 @@ namespace Learning_site.Pages
         // YouTube API response models
         public class YouTubeApiResponse
         {
-            public List<YouTubeItem> Items { get; set; }
+            public List<YouTubeItem>? Items { get; set; }
         }
 
         public class YouTubeItem
         {
-            public YouTubeId Id { get; set; }
-            public YouTubeSnippet Snippet { get; set; }
+            public YouTubeId? Id { get; set; }
+            public YouTubeSnippet? Snippet { get; set; }
         }
 
-        public class YouTubeId { public string VideoId { get; set; } }
+        public class YouTubeId { public string? VideoId { get; set; } }
         public class YouTubeSnippet
         {
-            public string Title { get; set; }
-            public YouTubeThumbnails Thumbnails { get; set; }
+            public string? Title { get; set; }
+            public YouTubeThumbnails? Thumbnails { get; set; }
         }
 
-        public class YouTubeThumbnails { public YouTubeThumbnail Medium { get; set; } }
-        public class YouTubeThumbnail { public string Url { get; set; } }
+        public class YouTubeThumbnails { public YouTubeThumbnail? Medium { get; set; } }
+        public class YouTubeThumbnail { public string? Url { get; set; } }
     }
 
     public class ChatMessage
     {
-        public string Role { get; set; } 
-        public string Text { get; set; }
-        public string TextFormatted { get; set; }
+        public string Role { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public string TextFormatted { get; set; } = string.Empty;
         public List<YouTubeVideo> YouTubeVideos { get; set; } = new List<YouTubeVideo>();
     }
 
     public class YouTubeVideo
     {
-        public string Title { get; set; }
-        public string Url { get; set; }
-        public string Thumbnail { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+        public string Thumbnail { get; set; } = string.Empty;
     }
 }

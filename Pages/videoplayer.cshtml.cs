@@ -18,14 +18,14 @@ namespace Learning_site.Pages
         }
 
         [BindProperty(SupportsGet = true)]
-        public string VideoId { get; set; }
+        public string VideoId { get; set; } = string.Empty;
 
         [BindProperty(SupportsGet = true)]
         public int PlanId { get; set; }
 
-        public string VideoTitle { get; set; }
-        public string ChannelName { get; set; }
-        public string Duration { get; set; }
+        public string VideoTitle { get; set; } = string.Empty;
+        public string ChannelName { get; set; } = string.Empty;
+        public string Duration { get; set; } = string.Empty;
 
         public async Task<IActionResult> OnGetAsync(string videoId, int planId)
         {
